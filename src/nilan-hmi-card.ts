@@ -21,6 +21,7 @@ import {
   type SlotConfig,
 } from './types';
 import {
+  ICON_AIR_COMPRESSOR,
   ICON_ALARM,
   ICON_COMPRESSOR,
   ICON_COOL,
@@ -64,6 +65,8 @@ console.info(
 });
 
 const OP_ICON_ASSETS: Record<OperationIconId, string> = {
+  air_compressor: ICON_AIR_COMPRESSOR,
+  air_defrost: ICON_DEFROST,
   compressor: ICON_COMPRESSOR,
   heat: ICON_HEAT,
   cool: ICON_COOL,
@@ -191,10 +194,11 @@ export class NilanHmiCard extends LitElement {
           style=${styleMap({ aspectRatio: '2/3' })}
         >
           <img class="bg" src=${MAIN_BG} alt="" aria-hidden="true" />
-          ${this._renderMenu()} ${this._renderAlarm()} ${this._renderOpIcons()}
+          ${this._renderMenu()} ${this._renderAlarm()}
+          ${this._renderOpIcons('air_icons')} ${this._renderOpIcons('op_icons')}
           ${this._renderTempSlot('outside', ents.temperature_outside_air, 'slot.outside')}
-          ${this._renderTempSlot('exhaust', ents.temperature_exhaust_air, 'slot.exhaust')}
-          ${this._renderRoom()}
+          ${this._renderTempSlot('exhaust', ents.temperature_evaporator ?? ents.temperature_exhaust_air, 'slot.exhaust')}
+          ${this._renderTempSlot('room', ents.temperature_room, 'slot.room')}
           ${this._renderTempSlot('supply', ents.temperature_supply_air, 'slot.supply')}
           ${this._renderTempSlot('evaporator', ents.temperature_before_condenser, 'slot.evaporator')}
           ${this._renderTempSlot('heatpump_outdoor', ents.temperature_after_condenser, 'slot.heatpump_outdoor')}
@@ -221,7 +225,7 @@ export class NilanHmiCard extends LitElement {
     const cfg = this._slotConfig(id);
     const ent = entity(this.hass, entityId);
     const unit = cfg.unit ?? entityUnit(this.hass, entityId) ?? '°C';
-    const value = formatStateValue(this.hass, ent, cfg.decimals ?? 1, cfg.attribute);
+    const value = formatStateValue(this.hass, ent, cfg.decimals ?? 0, cfg.attribute);
     const color = this._colorFor(cfg, entityNumber(this.hass, entityId));
     const showLabel = !!cfg.label || this._config?.layout?.show_legend;
     return this._slotBox(id, html`
@@ -229,27 +233,6 @@ export class NilanHmiCard extends LitElement {
         <span class="num">${value}</span><span class="unit">${unit}</span>
       </div>
       ${showLabel ? html`<div class="lbl">${cfg.label ?? this._txt(labelKey)}</div>` : nothing}
-    `, entityId, cfg);
-  }
-
-  private _renderRoom() {
-    const id: SlotId = 'room';
-    const ents = this._config!.entities ?? {};
-    const entityId = ents.temperature_room;
-    if (this._slotHidden(id, entityId)) return nothing;
-    const cfg = this._slotConfig(id);
-    const ent = entity(this.hass, entityId);
-    const unit = cfg.unit ?? entityUnit(this.hass, entityId) ?? '°C';
-    const value = formatStateValue(this.hass, ent, cfg.decimals ?? 1, cfg.attribute);
-    const color = this._colorFor(cfg, entityNumber(this.hass, entityId));
-    const showLabel = !!cfg.label || this._config?.layout?.show_legend;
-    return this._slotBox(id, html`
-      <div class="value temp" style=${styleMap(color ? { color } : {})}>
-        <span class="num">${value}</span><span class="unit">${unit}</span>
-      </div>
-      ${showLabel
-        ? html`<div class="lbl">${cfg.label ?? this._txt('slot.room')}</div>`
-        : nothing}
     `, entityId, cfg);
   }
 
@@ -407,15 +390,7 @@ export class NilanHmiCard extends LitElement {
     const count = Object.keys(this._designerOverrides).length;
     const forcedCount = Object.values(this._designerForced).filter(Boolean).length;
     const toggles: Array<{ key: string; label: string }> = [
-      { key: 'op:compressor', label: 'compressor' },
-      { key: 'op:heat', label: 'heat' },
-      { key: 'op:cool', label: 'cool' },
-      { key: 'op:hotwater', label: 'hotwater' },
-      { key: 'op:defrost', label: 'defrost' },
-      { key: 'op:stop', label: 'stop' },
-      { key: 'op:user', label: 'user' },
-      { key: 'op:week', label: 'week' },
-      { key: 'op:element', label: 'element' },
+      ...DEFAULT_OP_ORDER.map((label) => ({ key: `op:${label}`, label })),
       { key: 'element_bolt', label: 'tank bolt' },
     ];
     const panelStyle = `left:${this._designerPanelPos.x}px; top:${this._designerPanelPos.y}px; right:auto;`;
@@ -484,13 +459,14 @@ export class NilanHmiCard extends LitElement {
     `;
   }
 
-  private _renderOpIcons() {
+  private _renderOpIcons(id: 'air_icons' | 'op_icons') {
     const cfg = this._config?.operation_icons;
-    if (cfg?.enabled === false) return nothing;
-    const order = (cfg?.order ?? DEFAULT_OP_ORDER).filter(
-      (i) => !(cfg?.hidden ?? []).includes(i),
-    );
-    const coord = this._slotCoord('op_icons');
+    if (cfg?.enabled === false || this._config?.layout?.hide_slots?.includes(id)) return nothing;
+    const order = (cfg?.order ?? DEFAULT_OP_ORDER).filter((icon) => {
+      const air = icon === 'air_compressor' || icon === 'air_defrost';
+      return air === (id === 'air_icons') && !cfg?.hidden?.includes(icon);
+    });
+    const coord = this._slotCoord(id);
     const designer = !!this._config?.layout?.designer;
     const items = order.map((iconId) => this._opIconItem(iconId)).filter(Boolean);
     // In designer mode render a placeholder so the strip is visible and draggable.
@@ -500,11 +476,11 @@ export class NilanHmiCard extends LitElement {
       <div
         class="op-icons ${designer ? 'draggable' : ''}"
         style=${this._coordStyle(coord)}
-        title=${this._slotLabel('op_icons')}
-        @pointerdown=${designer ? (ev: PointerEvent) => this._onDragStart(ev, 'op_icons') : undefined}
+        title=${this._slotLabel(id)}
+        @pointerdown=${designer ? (ev: PointerEvent) => this._onDragStart(ev, id) : undefined}
       >
         ${body}
-        ${designer ? html`<span class="designer-tag">op_icons</span>` : nothing}
+        ${designer ? html`<span class="designer-tag">${id}</span>` : nothing}
       </div>
     `;
   }
@@ -514,17 +490,21 @@ export class NilanHmiCard extends LitElement {
     const ents = this._config!.entities ?? {};
     let entityId: string | undefined;
     let onStates: string[] | undefined;
-    let offStates: string[] | undefined = mapping?.off_states;
+    const offStates = mapping?.off_states;
 
     switch (iconId) {
+      case 'air_compressor':
+        entityId = mapping?.entity ?? ents.heatpump;
+        onStates = mapping?.on_states ?? ['on'];
+        break;
+      case 'air_defrost':
+        entityId = mapping?.entity ?? ents.heatpump_operation_state;
+        onStates = mapping?.on_states ?? ['defrost', 'state_11', 'state_12', 'state_13'];
+        break;
       case 'compressor':
-        // Compressor icon mirrors the CTS602 HMI: shown whenever the
-        // controller status is in any compressor-utilising mode (i.e. not
-        // standby/off). Default to the `status` entity and invert via
-        // off_states so we don't have to enumerate every active state code.
-        entityId = mapping?.entity ?? ents.status ?? ents.heatpump;
-        onStates = mapping?.on_states;
-        offStates = offStates ?? ['state_0', 'state_1', 'state_4', 'off', 'standby', 'stopped', 'idle', 'unavailable', 'unknown'];
+        // Ventilation heating mode alone does not establish compressor activity.
+        entityId = mapping?.entity ?? ents.status;
+        onStates = mapping?.on_states ?? ['on', 'cooling', 'cool', 'hot_water', 'state_8', 'state_9', 'state_11', 'state_17'];
         break;
       case 'cool':
         entityId = mapping?.entity ?? ents.status;
@@ -543,12 +523,12 @@ export class NilanHmiCard extends LitElement {
         onStates = mapping?.on_states ?? ['hot_water', 'state_9', 'state_11', 'state_17'];
         break;
       case 'defrost':
-        entityId = mapping?.entity ?? ents.heatpump_operation_state;
-        onStates = mapping?.on_states ?? ['defrost', 'state_5'];
+        entityId = mapping?.entity ?? ents.status;
+        onStates = mapping?.on_states ?? ['defrost', 'state_13'];
         break;
       case 'stop':
         entityId = mapping?.entity ?? ents.status;
-        onStates = mapping?.on_states ?? ['stopped', 'off', 'state_0'];
+        onStates = mapping?.on_states ?? ['stopped', 'off', 'state_0', 'state_2', 'state_5'];
         break;
       case 'user':
         entityId = mapping?.entity ?? ents.user_program;
@@ -580,7 +560,8 @@ export class NilanHmiCard extends LitElement {
     if (iconId === 'hotwater' && elOn) {
       src = ICON_PRODUCE_BOLT;
     }
-    return html`<img class="op-icon" src=${src} alt=${iconId} title=${iconId} />`;
+    const title = iconId.startsWith('air_') ? this._txt(`icon.${iconId}`) : iconId;
+    return html`<img class="op-icon" src=${src} alt=${iconId} title=${title} />`;
   }
 
   // ---- Generic slot helpers -----------------------------------------------
@@ -1100,6 +1081,12 @@ export class NilanHmiCard extends LitElement {
       height: 100%;
       width: auto;
       object-fit: contain;
+    }
+    .op-icon[alt="air_defrost"] {
+      box-sizing: border-box;
+      border: 0.5cqw solid #ed1c24;
+      border-radius: 1.5cqw;
+      padding: 0.6cqw;
     }
     .bolt {
       color: #fff;

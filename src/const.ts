@@ -1,6 +1,6 @@
 export const CARD_TYPE = 'nilan-hmi-card';
 export const EDITOR_TYPE = 'nilan-hmi-card-editor';
-export const CARD_VERSION = '0.1.0';
+export const CARD_VERSION = '0.4.0';
 
 // Canonical Genvex Connect entity-suffix map. Used by the editor's
 // "auto-fill from device" feature and by sensible default behaviour.
@@ -69,6 +69,7 @@ export type SlotId =
     | 'central_heat'
     | 'fan_level'
     | 'op_icons'
+    | 'air_icons'
     | 'alarm'
     | 'menu'
     | 'element_bolt'
@@ -88,10 +89,11 @@ export interface Coord {
 //  - fan level overlay on the white fan box
 //  - humidity + CO2 at the red droplets in the middle of the house
 //  - hot-water value on the red box, central-heat value next to the radiator
-//  - operation icons stack vertically under the menu icon (per the DK manual)
+//  - outdoor AIR indicators beside the alarm, ventilation indicators below
 export const SLOT_COORDS: Record<SlotId, Coord> = {
     menu: { x: 11, y: 6.4, w: 10, h: 7 },
     alarm: { x: 91, y: 6, w: 10, h: 7 },
+    air_icons: { x: 72.5, y: 6, w: 23, h: 7 },
     op_icons: { x: 80.8, y: 13.7, w: 30, h: 6 },
     outside: { x: 20.2, y: 27, w: 14, h: 5 },
     exhaust: { x: 78.4, y: 26.6, w: 14, h: 5 },
@@ -103,14 +105,16 @@ export const SLOT_COORDS: Record<SlotId, Coord> = {
     co2: { x: 72.2, y: 67.3, w: 14, h: 5 },
     hotwater: { x: 20.8, y: 75.5, w: 14, h: 6 },
     hotwater_bottom: { x: 20.8, y: 86.6, w: 14, h: 5 },
-    evaporator: { x: 52.2, y: 84.1, w: 14, h: 5 },
-    heatpump_outdoor: { x: 52.5, y: 88.8, w: 14, h: 5 },
+    evaporator: { x: 52.5, y: 88.8, w: 14, h: 5 },
+    heatpump_outdoor: { x: 52.2, y: 84.1, w: 14, h: 5 },
     element_bolt: { x: 19.9, y: 80.3, w: 6, h: 5 },
     central_heat: { x: 27.3, y: 66.6, w: 14, h: 6 },
     filter_days: { x: 50, y: 95, w: 30, h: 4 },
 };
 
 export type OperationIconId =
+    | 'air_compressor'
+    | 'air_defrost'
     | 'compressor'
     | 'heat'
     | 'cool'
@@ -122,6 +126,8 @@ export type OperationIconId =
     | 'element';
 
 export const DEFAULT_OP_ORDER: OperationIconId[] = [
+    'air_defrost',
+    'air_compressor',
     'cool',
     'compressor',
     'heat',

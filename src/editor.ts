@@ -332,6 +332,7 @@ export class NilanHmiCardEditor extends LitElement {
             'central_heat',
             'fan_level',
             'op_icons',
+            'air_icons',
             'alarm',
             'menu',
             'element_bolt',

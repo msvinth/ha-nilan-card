@@ -17,6 +17,7 @@ const ICON_WIDTH = 128; // px
 const CONST_NAMES = {
     'main.svg': 'MAIN_BG',
     'alarm.png': 'ICON_ALARM',
+    'air_compressor.svg': 'ICON_AIR_COMPRESSOR',
     'compressor.png': 'ICON_COMPRESSOR',
     'cool.png': 'ICON_COOL',
     'defrost.png': 'ICON_DEFROST',

@@ -9,12 +9,12 @@ Here's the complete entity reference for the LS Control ventilation/heat pump un
 | sensor.nilan_temperature_supply_air         | Temperature Supply air         | 25.96 °C | Air temperature being supplied into the house            |
 | sensor.nilan_temperature_extract_air        | Temperature Extract air        | 26.25 °C | Air temperature being extracted from the house           |
 | sensor.nilan_temperature_outside_air        | Temperature Outside air        | 19.96 °C | Outdoor air temperature measured by the unit             |
-| sensor.nilan_temperature_exhaust_air        | Temperature Exhaust air        | 25.32 °C | Air temperature exhausted outdoors (after heat recovery) |
+| sensor.nilan_temperature_exhaust_air        | Temperature Exhaust air        | 25.32 °C | T4 discharge air at the exchanger                       |
 | sensor.nilan_temperature_room               | Temperature Room               | 26.25 °C | Indoor room temperature                                  |
 | sensor.nilan_temperature_condenser          | Temperature Condenser          | 26.13 °C | Heat pump condenser coil temperature                     |
-| sensor.nilan_temperature_evaporator         | Temperature Evaporator         | 23.76 °C | Heat pump evaporator coil temperature                    |
-| sensor.nilan_temperature_after_condenser    | Temperature After Condenser    | 27.3 °C  | Air temp after passing through the condenser             |
-| sensor.nilan_temperature_before_condenser   | Temperature Before Condenser   | 19.8 °C  | Air temp before entering the condenser                   |
+| sensor.nilan_temperature_evaporator         | Temperature Evaporator         | 23.76 °C | T6 evaporator/discharge air shown on the Compact P HMI   |
+| sensor.nilan_temperature_after_condenser    | Temperature After Condenser    | 27.3 °C  | Central heating supply (above return)                    |
+| sensor.nilan_temperature_before_condenser   | Temperature Before Condenser   | 19.8 °C  | Central heating return (below supply)                    |
 | sensor.nilan_temperature_hotwater_top       | Temperature Hotwater Top       | 55.52 °C | Hot water tank temperature at the top (hottest)          |
 | sensor.nilan_temperature_hotwater_bottom    | Temperature Hotwater Bottom    | 48.04 °C | Hot water tank temperature at the bottom (coldest)       |
 | sensor.nilan_temperature_buffer_tank        | Temperature Buffer Tank        | 36.3 °C  | Buffer/accumulator tank temperature                      |
@@ -42,7 +42,7 @@ Here's the complete entity reference for the LS Control ventilation/heat pump un
 | Entity ID                                    | Name                     | Value | Description                                                     |
 | -------------------------------------------- | ------------------------ | ----- | --------------------------------------------------------------- |
 | binary_sensor.nilan_bypass                   | Bypass                   | off   | Whether the heat-exchanger bypass valve is open (summer bypass) |
-| binary_sensor.nilan_heatpump                 | Heatpump                 | on    | Whether the heat pump compressor is running                     |
+| binary_sensor.nilan_heatpump                 | Heatpump                 | on    | AIR outdoor compressor running (four arrows)                    |
 | binary_sensor.nilan_heatpump_heating_element | Heatpump Heating Element | off   | Whether the auxiliary electric heating element is active        |
 
 ## Climate (HVAC Control)

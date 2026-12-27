@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 - 2026-12-27
+
+- Add the four-arrow AIR compressor and boxed AIR defrost indicators beside the alarm triangle. If you use a custom `operation_icons.order`, include `air_compressor` and `air_defrost`.
+- Separate ventilation and AIR status codes. Outdoor heating no longer triggers defrost, and ventilation heating mode alone no longer turns on the compressor icon.
+- Use T6 (`temperature_evaporator`) for the upper-right discharge temperature when configured, otherwise use T4 (`temperature_exhaust_air`).
+- Show radiator supply above return and round temperatures to whole degrees by default. Set `decimals: 1` on individual slots to keep tenths.
+
 ## 0.3.2 - 2026-06-20
 
 - Fix: `cool` icon now uses `status` entity with correct states (`state_8` "Cooling mode", `state_11` "Cooling + hot water") instead of `heatpump_operation_state` with wrong state codes.
