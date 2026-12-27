@@ -3,7 +3,9 @@
 A Home Assistant Lovelace custom card that replicates the **Nilan CTS602 HMI** front screen, with live values for every slot on the panel.
 
 <p align="center">
-  <img src="img/screenshot.png" alt="Nilan HMI Card screenshot" width="380" />
+  <img src="img/screenshot.png" alt="Nilan HMI Card showing AIR compressor arrows, heater and outdoor fan indicators, and a filter change reminder" width="380" />
+  <br />
+  <em>Sample readings. The outdoor fan icon requires a separate fan sensor.</em>
 </p>
 
 Designed for users running the [Genvex Connect](https://github.com/superrob/genvexconnect) HACS integration on a Nilan Compact P (or similar Nilan/Genvex unit), but works with any entity set you wire up via the visual editor.
