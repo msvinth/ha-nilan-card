@@ -94,6 +94,8 @@ export interface NilanHmiCardConfig {
         bypass?: string;
         heatpump?: string;
         heating_element?: string;
+        air_fan?: string;
+        hotwater_heating_element?: string;
         // controls
         climate?: string;
         fan_level?: string;

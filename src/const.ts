@@ -1,6 +1,6 @@
 export const CARD_TYPE = 'nilan-hmi-card';
 export const EDITOR_TYPE = 'nilan-hmi-card-editor';
-export const CARD_VERSION = '0.4.0';
+export const CARD_VERSION = '0.4.1';
 
 // Canonical Genvex Connect entity-suffix map. Used by the editor's
 // "auto-fill from device" feature and by sensible default behaviour.
@@ -70,6 +70,8 @@ export type SlotId =
     | 'fan_level'
     | 'op_icons'
     | 'air_icons'
+    | 'air_heater'
+    | 'air_fan'
     | 'alarm'
     | 'menu'
     | 'element_bolt'
@@ -94,6 +96,9 @@ export const SLOT_COORDS: Record<SlotId, Coord> = {
     menu: { x: 11, y: 6.4, w: 10, h: 7 },
     alarm: { x: 91, y: 6, w: 10, h: 7 },
     air_icons: { x: 72.5, y: 6, w: 23, h: 7 },
+    // Two equal halves of the AIR panel in the gutter between x=2% and x=9.3%.
+    air_heater: { x: 5.6, y: 82.75, w: 6.2, h: 5.1 },
+    air_fan: { x: 5.6, y: 87.85, w: 6.2, h: 5.1 },
     op_icons: { x: 80.8, y: 13.7, w: 30, h: 6 },
     outside: { x: 20.2, y: 27, w: 14, h: 5 },
     exhaust: { x: 78.4, y: 26.6, w: 14, h: 5 },

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1 - 2026-12-27
+
+- Restore one decimal place by default for air and radiator temperatures. Explicit slot precision settings still take precedence.
+- Narrow the house walls to fit the AIR heater and fan in a single frame outside the house, with no divider.
+- Show the red bolt for AIR supplementary heat. On AIR systems, use `hotwater_heating_element` for the separate white tank bolt.
+- Add a four-blade outdoor fan indicator. It requires a dedicated `air_fan` binary sensor, which Genvex Connect v1.5.4 does not expose for Compact P.
+
 ## 0.4.0 - 2026-12-27
 
 - Add the four-arrow AIR compressor and boxed AIR defrost indicators beside the alarm triangle. If you use a custom `operation_icons.order`, include `air_compressor` and `air_defrost`.

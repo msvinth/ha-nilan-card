@@ -53,10 +53,13 @@ In the dashboard, click **Add card → Custom: Nilan HMI Card**. Then in the vis
 
 - **Four arrows** (`air_compressor`): the AIR outdoor compressor is running (`heatpump` is `on`). The circular compressor symbol below is for ventilation. Its default is inferred from cooling and hot-water modes, not from heating mode alone. If you have a direct ventilation compressor sensor, set `operation_icons.mapping.compressor.entity` to it and `on_states` to `['on']`.
 - **Boxed defrost** (`air_defrost`): the outdoor unit is de-icing (`heatpump_operation_state` 11–13). State 5 means heating. **Unboxed defrost** (`defrost`) uses ventilation `status` 13. If you use a custom `operation_icons.order`, include the new AIR IDs to display them.
+- **Bottom left, outside the house**: one frame holds the red bolt for supplementary central heating (`heating_element`) above the outdoor fan. The fan appears only if you assign a separate `air_fan` binary sensor. Genvex Connect 1.5.4 does not expose this reading for Compact P. The supply and extract fan levels are for indoor ventilation.
+- **White tank bolt**: assign `hotwater_heating_element` for domestic hot water. With an AIR entity configured (`heatpump`, `heatpump_operation_state`, `temperature_heatpump_outdoor` or `air_fan`), the card no longer treats the central heater as the tank heater. Without these entities, `heating_element` still works as the tank heater.
 - **Upper-right temperature**: Compact P discharge air at T6 (`temperature_evaporator`). If not configured, the card uses `temperature_exhaust_air` (T4, at the exchanger).
-- **Radiator**: supply (after condenser) above return (before condenser). Temperatures default to whole degrees; set `slots.<slot>.decimals` to `1` for tenths.
+- **Radiator**: supply (after condenser) above return (before condenser).
+- **Precision**: air and radiator temperatures default to one decimal place. Hot water and humidity use whole numbers. Set `slots.<slot>.decimals` to `0` for whole degrees or `1` for tenths.
 
-See [Nilan's AIR icon key, page 12 (Danish)](https://www.nilan.dk/Files/Files/Dansk/Downloads/5.%20Brugervejledninger/B24%20Compact%20P2%20AIR%20DK.pdf#page=12).
+See [Nilan's AIR icon key, page 12](https://www.nilan.dk/Files/Files/Dansk/Downloads/5.%20Brugervejledninger/B24%20Compact%20P2%20AIR%20DK.pdf#page=12) and the [DHW AIR9 fan and heater diagram, page 5](https://www.nilan.dk/Files/Files/Dansk/Downloads/5.%20Brugervejledninger/B24%20DHW%20AIR9%20DK.pdf#page=5) (Danish).
 
 ### Minimal YAML (advanced)
 

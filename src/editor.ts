@@ -202,6 +202,8 @@ export class NilanHmiCardEditor extends LitElement {
                 entityPicker('bypass', ['binary_sensor']),
                 entityPicker('heatpump', ['binary_sensor']),
                 entityPicker('heating_element', ['binary_sensor']),
+                entityPicker('air_fan', ['binary_sensor']),
+                entityPicker('hotwater_heating_element', ['binary_sensor']),
             ],
         };
 
@@ -333,6 +335,8 @@ export class NilanHmiCardEditor extends LitElement {
             'fan_level',
             'op_icons',
             'air_icons',
+            'air_heater',
+            'air_fan',
             'alarm',
             'menu',
             'element_bolt',
@@ -344,6 +348,8 @@ export class NilanHmiCardEditor extends LitElement {
         const map: Record<string, string> = {
             device_id: 'Source device (for auto-fill)',
             hide_slots: 'Hide slots',
+            air_fan: 'AIR outdoor fan',
+            hotwater_heating_element: 'Hot water tank heating element',
             controls_popup_enabled: 'Enable controls popup',
             controls_popup_title: 'Popup title',
             controls_popup_show: 'Controls to show',
@@ -452,7 +458,9 @@ export class NilanHmiCardEditor extends LitElement {
     }
 
     private _extractEntities(v: Record<string, any>): NilanHmiCardConfig['entities'] {
-        const keys = Object.keys(GENVEX_SUFFIX_MAP).concat(['co2', 'central_heat_flow', 'user_program', 'week_program']);
+        const keys = Object.keys(GENVEX_SUFFIX_MAP).concat([
+            'co2', 'central_heat_flow', 'user_program', 'week_program', 'air_fan', 'hotwater_heating_element',
+        ]);
         const out: Record<string, string> = {};
         for (const k of keys) {
             if (typeof v[k] === 'string' && v[k]) out[k] = v[k];

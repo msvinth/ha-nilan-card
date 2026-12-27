@@ -1,4 +1,4 @@
-import { LitElement, html, css, nothing, type PropertyValues, type TemplateResult } from 'lit';
+import { LitElement, html, svg, css, nothing, type PropertyValues, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { classMap } from 'lit/directives/class-map.js';
@@ -114,7 +114,7 @@ export class NilanHmiCard extends LitElement {
   }
 
   protected shouldUpdate(changed: PropertyValues): boolean {
-    if (changed.has('_config') || changed.has('_alarmsOpen') || changed.has('_controlsOpen')) {
+    if (changed.has('_config') || changed.has('_alarmsOpen') || changed.has('_controlsOpen') || changed.has('_designerForced')) {
       return true;
     }
     if (!changed.has('hass')) return false;
@@ -208,7 +208,9 @@ export class NilanHmiCard extends LitElement {
           ${this._renderHotwater()}
           ${this._renderHotwaterBottom()}
           ${this._renderCentralHeat()}
-          ${this._renderElementBolt()}
+          ${this._renderIndicator('air_heater', this._hasAirUnit ? ents.heating_element : undefined)}
+          ${this._renderIndicator('air_fan', ents.air_fan)}
+          ${this._renderIndicator('element_bolt', this._tankHeater)}
           ${this._renderFilterDays()}
           ${this._config.layout?.designer ? this._renderDesignerOverlay() : nothing}
         </div>
@@ -225,7 +227,7 @@ export class NilanHmiCard extends LitElement {
     const cfg = this._slotConfig(id);
     const ent = entity(this.hass, entityId);
     const unit = cfg.unit ?? entityUnit(this.hass, entityId) ?? '°C';
-    const value = formatStateValue(this.hass, ent, cfg.decimals ?? 0, cfg.attribute);
+    const value = formatStateValue(this.hass, ent, cfg.decimals ?? 1, cfg.attribute);
     const color = this._colorFor(cfg, entityNumber(this.hass, entityId));
     const showLabel = !!cfg.label || this._config?.layout?.show_legend;
     return this._slotBox(id, html`
@@ -316,14 +318,30 @@ export class NilanHmiCard extends LitElement {
     `, entityId, cfg);
   }
 
-  private _renderElementBolt() {
-    const id: SlotId = 'element_bolt';
-    const ents = this._config!.entities ?? {};
-    const entityId = ents.heating_element;
-    if (this._slotHidden(id, entityId)) return nothing;
-    if (!isOn(this.hass, entityId) && !this._isForced('element_bolt')) return nothing;
-    const cfg = this._slotConfig(id);
-    return this._slotBox(id, html`<ha-icon class="bolt" icon="mdi:lightning-bolt" title="el-supplement"></ha-icon>`, entityId, cfg);
+  private get _hasAirUnit(): boolean {
+    const ents = this._config?.entities;
+    return !!(ents?.heatpump || ents?.heatpump_operation_state || ents?.temperature_heatpump_outdoor || ents?.air_fan);
+  }
+
+  private get _tankHeater(): string | undefined {
+    const ents = this._config?.entities;
+    // The AIR supplementary heater is not the domestic hot water element.
+    return ents?.hotwater_heating_element ?? (this._hasAirUnit ? undefined : ents?.heating_element);
+  }
+
+  private _renderIndicator(id: 'element_bolt' | 'air_heater' | 'air_fan', entityId: string | undefined) {
+    if (this._slotHidden(id, entityId) || (!isOn(this.hass, entityId) && !this._isForced(id))) return nothing;
+    const icon = id === 'element_bolt'
+      ? html`<ha-icon icon="mdi:lightning-bolt"></ha-icon>`
+      : html`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          ${id === 'air_heater'
+            ? svg`<path d="M16 0 5 14h6L8 24l11-14h-6z"/>`
+            : svg`
+                <path d="M11 11C0 2 19 -4 15 6L13 11ZM13 11C22 0 28 19 18 15L13 13ZM13 13C24 22 5 28 9 18L11 13ZM11 13C2 24 -4 5 6 9L11 11Z"/>
+                <circle cx="12" cy="12" r="2"/>
+              `}
+        </svg>`;
+    return this._slotBox(id, icon, entityId, this._slotConfig(id));
   }
 
   private _renderFanLevel() {
@@ -391,6 +409,8 @@ export class NilanHmiCard extends LitElement {
     const forcedCount = Object.values(this._designerForced).filter(Boolean).length;
     const toggles: Array<{ key: string; label: string }> = [
       ...DEFAULT_OP_ORDER.map((label) => ({ key: `op:${label}`, label })),
+      { key: 'air_heater', label: this._txt('slot.air_heater') },
+      { key: 'air_fan', label: this._txt('slot.air_fan') },
       { key: 'element_bolt', label: 'tank bolt' },
     ];
     const panelStyle = `left:${this._designerPanelPos.x}px; top:${this._designerPanelPos.y}px; right:auto;`;
@@ -511,7 +531,7 @@ export class NilanHmiCard extends LitElement {
         onStates = mapping?.on_states ?? ['cooling', 'cool', 'state_8', 'state_11'];
         break;
       case 'element':
-        entityId = mapping?.entity ?? ents.heating_element;
+        entityId = mapping?.entity ?? (this._hasAirUnit ? undefined : ents.heating_element);
         onStates = mapping?.on_states;
         break;
       case 'heat':
@@ -556,7 +576,7 @@ export class NilanHmiCard extends LitElement {
 
     if (!active) return null;
     let src = OP_ICON_ASSETS[iconId];
-    const elOn = isOn(this.hass, this._config?.entities?.heating_element) || this._isForced('element_bolt');
+    const elOn = isOn(this.hass, this._tankHeater) || this._isForced('element_bolt');
     if (iconId === 'hotwater' && elOn) {
       src = ICON_PRODUCE_BOLT;
     }
@@ -1088,7 +1108,34 @@ export class NilanHmiCard extends LitElement {
       border-radius: 1.5cqw;
       padding: 0.6cqw;
     }
-    .bolt {
+    .slot.slot-air_heater,
+    .slot.slot-air_fan {
+      color: #ed1c24;
+      border-radius: 0;
+    }
+    .slot-air_heater > svg,
+    .slot-air_fan > svg {
+      width: 84%;
+      height: 90%;
+    }
+    /* The first visible indicator frames both halves, even when the other is off. */
+    .slot-air_heater::before,
+    .slot-air_fan::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto;
+      height: 200%;
+      box-sizing: border-box;
+      border: 1px solid #ccc;
+      pointer-events: none;
+    }
+    .slot-air_fan::before {
+      inset: auto 0 0;
+    }
+    .slot-air_heater + .slot-air_fan::before {
+      content: none;
+    }
+    .slot-element_bolt ha-icon {
       color: #fff;
       --mdc-icon-size: clamp(28px, 6cqw, 52px);
       filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
