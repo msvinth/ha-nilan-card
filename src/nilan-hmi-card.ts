@@ -522,9 +522,9 @@ export class NilanHmiCard extends LitElement {
         onStates = mapping?.on_states ?? ['defrost', 'state_11', 'state_12', 'state_13'];
         break;
       case 'compressor':
-        // Ventilation heating mode alone does not establish compressor activity.
+        // Heating with hot water (state_17) can show the shower without the compressor.
         entityId = mapping?.entity ?? ents.status;
-        onStates = mapping?.on_states ?? ['on', 'cooling', 'cool', 'hot_water', 'state_8', 'state_9', 'state_11', 'state_17'];
+        onStates = mapping?.on_states ?? ['on', 'cooling', 'cool', 'hot_water', 'state_8', 'state_9', 'state_11'];
         break;
       case 'cool':
         entityId = mapping?.entity ?? ents.status;
@@ -571,6 +571,15 @@ export class NilanHmiCard extends LitElement {
       active = st !== undefined && !offStates.includes(String(st));
     } else {
       active = isOn(this.hass, entityId, onStates);
+    }
+    // The heatpump flag can stay on during AIR stop. Zero capacity alone also occurs at startup.
+    if (
+      iconId === 'air_compressor' &&
+      !mapping?.entity && !mapping?.on_states && !offStates &&
+      entityState(this.hass, ents.heatpump_operation_state) === 'state_10' &&
+      entityNumber(this.hass, ents.heatpump_capacity) === 0
+    ) {
+      active = false;
     }
     if (this._isForced(`op:${iconId}`)) active = true;
 

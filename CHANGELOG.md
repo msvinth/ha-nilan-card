@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.2 - 2027-01-02
+
+- Hide the default AIR compressor arrows during AIR stop (`state_10`) at 0% actual capacity, even when the heat pump flag remains on.
+- Keep the shower icon for heating with hot water (`state_17`) without automatically showing the ventilation compressor circle.
+
 ## 0.4.1 - 2026-12-27
 
 - Restore one decimal place by default for air and radiator temperatures. Explicit slot precision settings still take precedence.

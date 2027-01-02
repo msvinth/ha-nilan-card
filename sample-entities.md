@@ -42,7 +42,7 @@ Here's the complete entity reference for the LS Control ventilation/heat pump un
 | Entity ID                                    | Name                     | Value | Description                                                     |
 | -------------------------------------------- | ------------------------ | ----- | --------------------------------------------------------------- |
 | binary_sensor.nilan_bypass                   | Bypass                   | off   | Whether the heat-exchanger bypass valve is open (summer bypass) |
-| binary_sensor.nilan_heatpump                 | Heatpump                 | on    | AIR outdoor compressor running (four arrows)                    |
+| binary_sensor.nilan_heatpump                 | Heatpump                 | on    | AIR heat pump flag; can stay on at stop with 0% capacity         |
 | binary_sensor.nilan_heatpump_heating_element | Heatpump Heating Element | off   | Whether the auxiliary electric heating element is active        |
 
 ## Climate (HVAC Control)

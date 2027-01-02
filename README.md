@@ -53,7 +53,8 @@ In the dashboard, click **Add card → Custom: Nilan HMI Card**. Then in the vis
 
 ### Reading the panel
 
-- **Four arrows** (`air_compressor`): the AIR outdoor compressor is running (`heatpump` is `on`). The circular compressor symbol below is for ventilation. Its default is inferred from cooling and hot-water modes, not from heating mode alone. If you have a direct ventilation compressor sensor, set `operation_icons.mapping.compressor.entity` to it and `on_states` to `['on']`.
+- **Four arrows** (`air_compressor`): by default the arrows follow `heatpump`. This flag can stay on when AIR stops, so the card hides the arrows when `heatpump_operation_state` is `state_10` (stop) **and** `heatpump_capacity` reads 0%. Configure both sensors for this check. Zero capacity alone can also occur during startup. Custom entity and state mappings take precedence.
+- **Circle** (`compressor`): the ventilation compressor is inferred from cooling or hot-water modes (`state_8`, `state_9`, `state_11`). Heating with hot water (`state_17`) shows the shower but does not by itself establish compressor activity. If you have a direct ventilation compressor sensor, set `operation_icons.mapping.compressor.entity` to it and `on_states` to `['on']`.
 - **Boxed defrost** (`air_defrost`): the outdoor unit is de-icing (`heatpump_operation_state` 11–13). State 5 means heating. **Unboxed defrost** (`defrost`) uses ventilation `status` 13. If you use a custom `operation_icons.order`, include the new AIR IDs to display them.
 - **Bottom left, outside the house**: one frame holds the red bolt for supplementary central heating (`heating_element`) above the outdoor fan. The fan appears only if you assign a separate `air_fan` binary sensor. Genvex Connect 1.5.4 does not expose this reading for Compact P. The supply and extract fan levels are for indoor ventilation.
 - **White tank bolt**: assign `hotwater_heating_element` for domestic hot water. With an AIR entity configured (`heatpump`, `heatpump_operation_state`, `temperature_heatpump_outdoor` or `air_fan`), the card no longer treats the central heater as the tank heater. Without these entities, `heating_element` still works as the tank heater.
@@ -82,6 +83,7 @@ entities:
   active_alarm_list: sensor.nilan_active_alarm_list
   status: sensor.nilan_status
   heatpump_operation_state: sensor.nilan_heatpump_operation_state
+  heatpump_capacity: sensor.nilan_heatpump_actual_capacity
   heatpump: binary_sensor.nilan_heatpump
   bypass: binary_sensor.nilan_bypass
   heating_element: binary_sensor.nilan_heatpump_heating_element

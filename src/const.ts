@@ -1,6 +1,6 @@
 export const CARD_TYPE = 'nilan-hmi-card';
 export const EDITOR_TYPE = 'nilan-hmi-card-editor';
-export const CARD_VERSION = '0.4.1';
+export const CARD_VERSION = '0.4.2';
 
 // Canonical Genvex Connect entity-suffix map. Used by the editor's
 // "auto-fill from device" feature and by sensible default behaviour.
